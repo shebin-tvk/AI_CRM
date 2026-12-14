@@ -1,0 +1,35 @@
+import {User} from "../models/User.js"
+import { asyncHandler } from "../utils/asyncHandler.js"
+import { ApiError } from "../utils/ApiError.js"
+import { generateToken } from "../utils/generateToken.js"
+
+const toClientUser = (user) => ({
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    company: user.company,
+    avatar: user.avatar,
+    createdAt: user.createdAt
+});
+
+export const register = asyncHandler(async (req, res)=> {
+    const { name, email, password, company } = req.body;
+
+    if(!name || !email || !password){
+        throw new ApiError(400, "Name, email and password are required")
+    }
+
+    const exists = await User.findOne({email: email.toLowerCase()});
+    if(exists){
+        throw new ApiError(409, "An account with that email already exists")
+    }
+
+    const user = await User.create({ name, email, password, company});
+
+    res.status(201).json({
+        success: true,
+        token: generateToken(user._id),
+        user: toClientUser(user),
+    })
+})
