@@ -52,3 +52,11 @@ export const login = asyncHandler(async (req, res)=> {
         user: toClientUser(user),
     });
 }) 
+
+export const getMe = asyncHandler(async (req, res)=> {
+    res.json({
+        success: true,
+        user: toClientUser(req.user)
+    });
+})
+
